@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Program Flow · เฟส 2 · Stock Lifecycle</title>
+<style>
+:root{
+  --bg:#050505; --bg2:#0A0E17; --tx:#E6EEF8; --dim:#8A97B0; --line:rgba(255,255,255,.09);
+  --cy:#22D3EE; --mg:#E879F9; --gr:#34FF9A; --yl:#FBBF24; --rd:#FB7185; --pu:#C084FC;
+}
+*{box-sizing:border-box;margin:0}
+html{background:var(--bg)}
+body{font-family:'Noto Sans Thai','Sarabun',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--tx);line-height:1.6;font-size:15px;
+  background:radial-gradient(900px 420px at 85% -5%,rgba(192,132,252,.16),transparent 60%),radial-gradient(800px 420px at 0% 0%,rgba(34,211,238,.14),transparent 55%),linear-gradient(180deg,var(--bg2),var(--bg) 420px);
+  padding:max(18px,env(safe-area-inset-top)) 16px max(40px,env(safe-area-inset-bottom));min-height:100vh}
+.wrap{max-width:760px;margin:0 auto}
+.glass{position:relative;border-radius:20px;border:1px solid rgba(34,211,238,.28);background:linear-gradient(160deg,rgba(18,28,48,.82),rgba(8,12,22,.9));
+  box-shadow:0 0 22px rgba(34,211,238,.1),0 14px 30px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.1)}
+.glass::before{content:"";position:absolute;inset:0 0 auto 0;height:42%;border-radius:20px 20px 0 0;background:linear-gradient(180deg,rgba(255,255,255,.055),transparent);pointer-events:none}
+.hero{padding:20px 18px;margin-bottom:14px}
+.hero::after{content:"";position:absolute;left:12%;right:12%;bottom:0;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--cy),var(--mg),transparent);box-shadow:0 0 12px rgba(34,211,238,.8)}
+.phase{display:inline-block;font-size:12px;font-weight:800;color:#06121a;background:linear-gradient(135deg,var(--cy),var(--pu));padding:2px 12px;border-radius:99px;box-shadow:0 0 14px rgba(34,211,238,.5)}
+h1{font-size:26px;line-height:1.25;margin:10px 0 4px;color:#EAF7FF;text-shadow:0 0 16px rgba(34,211,238,.5)}
+.sub{color:var(--dim);font-size:13px}
+h2{font-size:18px;margin:26px 2px 10px;color:#F0E9FF;text-shadow:0 0 12px rgba(192,132,252,.5)}
+.tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media(min-width:560px){.tabs{grid-template-columns:repeat(4,1fr)}}
+.tab{padding:10px 10px;border-radius:14px;font-size:13px;font-weight:700;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+.tab small{display:block;color:var(--dim);font-weight:500;font-size:11.5px}
+.tab.s{border-color:rgba(34,211,238,.5);box-shadow:0 0 14px rgba(34,211,238,.18)}
+.tab.m{border-color:rgba(52,255,154,.45)}
+.tab.c{border-color:rgba(251,191,36,.4)}
+/* flow */
+.flow{position:relative;margin-left:14px;padding-left:20px;border-left:2px solid transparent;border-image:linear-gradient(180deg,var(--cy),var(--pu),var(--gr)) 1}
+details.st{position:relative;margin:0 0 12px;border-radius:16px;border:1px solid var(--line);background:rgba(10,14,23,.85);box-shadow:0 8px 20px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);overflow:hidden}
+details.st::before{content:attr(data-n);position:absolute;left:-39px;top:12px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:#06121a;background:var(--k,var(--cy));box-shadow:0 0 14px var(--k,var(--cy))}
+details.st[open]{border-color:var(--k,var(--cy));box-shadow:0 0 18px color-mix(in srgb,var(--k,var(--cy)) 30%,transparent),0 8px 20px rgba(0,0,0,.5)}
+summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;-webkit-tap-highlight-color:transparent}
+summary::-webkit-details-marker{display:none}
+summary b{font-size:15px}
+summary i{font-style:normal;color:var(--dim);transition:transform .2s}
+details[open] summary i{transform:rotate(180deg)}
+.tag{font-size:11px;font-weight:800;padding:1px 9px;border-radius:99px;margin-right:6px;color:#06121a;background:var(--k,var(--cy))}
+.body{padding:0 14px 14px;font-size:14px;color:#C9D4E6}
+.body ul{padding-left:18px}.body li{margin:3px 0}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:var(--cy);background:rgba(34,211,238,.09);padding:1px 6px;border-radius:6px;word-break:break-word}
+.k1{--k:var(--cy)}.k2{--k:var(--mg)}.k3{--k:var(--yl)}.k4{--k:var(--gr)}.k5{--k:var(--pu)}
+.split{display:grid;gap:10px;grid-template-columns:1fr}
+@media(min-width:560px){.split{grid-template-columns:1fr 1fr}}
+.box{padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:13.5px}
+.box h3{font-size:14px;margin-bottom:4px}
+.buy{border-color:rgba(52,255,154,.45)}.buy h3{color:var(--gr)}
+.sell{border-color:rgba(251,113,133,.45)}.sell h3{color:var(--rd)}
+.tw{overflow-x:auto;border-radius:14px;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
+th,td{padding:9px 11px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--cy);background:rgba(34,211,238,.07);font-weight:700}
+tr:last-child td{border-bottom:0}
+.warn{padding:14px;border-radius:16px;border:1px solid rgba(251,191,36,.5);background:linear-gradient(160deg,rgba(251,191,36,.1),rgba(10,14,23,.9));box-shadow:0 0 18px rgba(251,191,36,.12)}
+.warn b{color:var(--yl)}
+.next{list-style:none;padding:0;display:grid;gap:8px}
+.next li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:13.5px}
+.next li.now{border-color:rgba(34,211,238,.6);box-shadow:0 0 16px rgba(34,211,238,.2)}
+.next em{font-style:normal;font-weight:800;color:#06121a;background:var(--pu);border-radius:8px;padding:0 8px;min-width:30px;text-align:center}
+.next li.now em{background:var(--cy)}
+.next small{display:block;color:var(--dim)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--dim);margin:6px 2px 12px}
+.legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--k);box-shadow:0 0 8px var(--k)}
+footer{margin-top:26px;text-align:center;color:var(--dim);font-size:12px}
+
+.life{display:grid;gap:0;margin:0 0 6px}
+.lf{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:stretch}
+.lf .dot{display:grid;place-items:center;position:relative}
+.lf .dot::after{content:"";position:absolute;top:34px;bottom:-4px;width:2px;background:linear-gradient(180deg,var(--k),transparent)}
+.lf:last-child .dot::after{display:none}
+.lf .dot b{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:15px;background:var(--k);color:#06121a;box-shadow:0 0 14px var(--k)}
+.lf .card{margin-bottom:10px;padding:10px 13px;border-radius:14px;border:1px solid var(--line);background:rgba(10,14,23,.85);font-size:13.5px}
+.lf .card b{display:block;color:var(--k);font-size:14.5px}
+.lf .card small{color:var(--dim);display:block;margin-top:2px}
+.rule{display:grid;gap:10px}
+@media(min-width:560px){.rule{grid-template-columns:1fr 1fr}}
+.pill{display:inline-block;font-size:11.5px;font-weight:800;border-radius:99px;padding:0 9px;margin-right:4px;color:#06121a}
+.p-done{background:var(--gr)}.p-next{background:var(--cy)}.p-pend{background:var(--yl)}.p-end{background:#64748B;color:#fff}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="glass hero">
+  <span class="phase">เฟส 2</span>
+  <h1>Stock Lifecycle</h1>
+  <p class="sub">วงจรชีวิตหุ้น 1 ตัว: ซื้อ → ถือ → ขาย → ตัดรอบ → เริ่มรอบใหม่ · สรุปจากโค้ดจริง v283 · แตะแต่ละหัวข้อเพื่อดูรายละเอียด</p>
+</header>
+
+<h2>ภาพรวมวงจร</h2>
+<div class="life">
+  <div class="lf" style="--k:var(--gr)"><div class="dot"><b>🟢</b></div><div class="card"><b>ซื้อ</b>บันทึกซื้อ → สร้างแถว Holdings + Realized ให้ถ้ายังไม่มี · ตรวจว่ามีใน StockMode ไหม<small>ไม่มี = เปิดหน้าตั้งค่าหุ้นใหม่ (Step 2)</small></div></div>
+  <div class="lf" style="--k:var(--cy)"><div class="dot"><b>📦</b></div><div class="card"><b>ถืออยู่</b>แผนแบ่งไม้ (Buy Ladder) จับคู่ “ซื้อแล้ว” จากรายการซื้อจริงอัตโนมัติ<small>จับกลุ่ม/ชื่อบริษัทลง Stock_Master</small></div></div>
+  <div class="lf" style="--k:var(--rd)"><div class="dot"><b>🔴</b></div><div class="card"><b>ขาย</b>ยกเลิกไม้ที่ยังไม่ซื้อ + คืนเงินจอง → คำนวณคงเหลือจากชีตธุรกรรม<small>ขายไม่หมด = ยังไม่ตัดรอบ (ปกติ)</small></div></div>
+  <div class="lf" style="--k:var(--yl)"><div class="dot"><b>✂️</b></div><div class="card"><b>ขายหมด → ตัดรอบ</b>เปลี่ยนชื่อเป็น <code>TICKER_cN</code> ทุกชีต · ล้างแถว StockMode<small>ประวัติรอบเก่าอยู่ใต้ชื่อ _cN</small></div></div>
+  <div class="lf" style="--k:var(--pu)"><div class="dot"><b>🔁</b></div><div class="card"><b>ซื้อใหม่</b>ใช้ชื่อเดิมเป็นรอบใหม่ · ต้องตั้ง StockMode ใหม่<small>โหมด sameday: ซื้อคืนวันเดียวกัน = ต้นทุนต่อเนื่อง</small></div></div>
+</div>
+
+<h2>รายละเอียดแต่ละส่วน</h2>
+<div class="flow">
+
+<details class="st k1" data-n="A" open>
+  <summary><span><span class="tag">ซื้อ</span><b>ซื้อหุ้น + StockMode Step 2</b></span><i>⌄</i></summary>
+  <div class="body"><ul>
+    <li><code>processBuyAndCheckStockMode</code>: <code>_ensureTickerRow</code> เติมแถว ticker ใน Holdings และ Realized P&amp;L ถ้ายังไม่มี</li>
+    <li><code>_tickerExistsInStockMode</code> ไม่เจอ → <code>needStockMode=true</code> → หน้าเว็บเปิดโมดัลตั้งค่า</li>
+    <li>โมดัลบังคับเลือก <b>โหมด</b> (Fast / Portfolio) และ <b>กลุ่ม Trend</b> · เกณฑ์ Cut / Trailing / TP / น้ำหนักเป้าหมาย ไม่บังคับ</li>
+    <li><code>saveNewStockMode</code>: ตรวจรูปแบบ ticker · กันซ้ำ → เขียนแถวถัดไปที่ว่าง (ข้อมูลเริ่มแถว 7) · TP เก็บเป็นเศษส่วน (÷100)</li>
+    <li>กลุ่มหุ้น: ไม่เลือก → จับอัตโนมัติจาก Stock_Master/Yahoo · เลือกเอง → จำลง Stock_Master ด้วย</li>
+    <li>กด “ข้ามไปก่อน” ได้ ตั้งทีหลังในหน้า StockMode (<code>updateStockMode</code>, ล้างแคชภาพรวมสัญญาณ)</li>
+  </ul></div>
+</details>
+
+<details class="st k2" data-n="B">
+  <summary><span><span class="tag">ขาย</span><b>ขาย → ตัดรอบ _cN</b></span><i>⌄</i></summary>
+  <div class="body"><ul>
+    <li><code>checkAndProcessSellCycle</code>: ข้ามถ้าชื่อเป็น <code>_cN</code> อยู่แล้ว</li>
+    <li><code>SpreadsheetApp.flush()</code> แล้วคำนวณคงเหลือจากชีตธุรกรรมโดยตรง (<code>_txRemain</code> = ซื้อ − ขาย) ไม่พึ่งสูตร Holdings (แก้บั๊ก v158 ที่ขายหมดแล้วไม่ตัดรอบ)</li>
+    <li>ผลลัพธ์: <code>no_sell_found</code> · <code>still_holding</code> · หรือ <code>cycled:true</code></li>
+    <li>ขายหมดจริง: <code>getNextCycleTicker</code> หาเลข _cN ถัดไป → <code>renameTickerAcrossSheets</code> → <code>clearStockModeRow</code> → ล้างแคช</li>
+    <li>Holdings ยังโชว์คงเหลือ > 0 ทั้งที่ขายหมด → แค่ log ลง ErrorLog (ไม่ใช้ตัดสิน)</li>
+  </ul>
+  <div class="box" style="margin-top:8px"><h3>เปลี่ยนชื่อที่ไหนบ้าง</h3>ปรับส่วนต่างมือ <code>haAdjOnRename</code> → ชีตธุรกรรม (col C) → คอลัมน์รอบต่อเนื่อง <code>contRepoint</code> → Holdings → Realized P&amp;L</div></div>
+</details>
+
+<details class="st k3" data-n="C">
+  <summary><span><span class="tag">กฎ</span><b>กฎตัดรอบ: immediate vs sameday</b></span><i>⌄</i></summary>
+  <div class="body">
+  <div class="rule">
+    <div class="box"><h3>immediate (ค่าเริ่มต้น)</h3>ขายหมด = ตัดรอบทันที · ซื้อคืนวันเดียวกันก็เริ่มรอบใหม่เลย</div>
+    <div class="box"><h3>sameday</h3>ตัดรอบทันทีเหมือนกัน แต่ถ้า <b>ซื้อคืนวันเดียวกัน</b> ผูกรอบเก่าเข้ารอบใหม่ → ต้นทุนเฉลี่ยต่อเนื่อง · ซื้อวันถัดไป = รอบใหม่จริง</div>
+  </div>
+  <ul style="margin-top:8px">
+    <li>เก็บกฎใน Script Property <code>CYCLE_RULE</code> · สลับได้จากหน้าจำลองโยกเงิน (<code>setCycleRule</code>)</li>
+    <li>สลับแล้ว: ตัดรอบที่ค้างทั้งหมดทันที (<code>flushAllPendingCycleCuts</code>) · เลือก sameday → <code>installContinuityFormulas</code></li>
+    <li><b>ตอนซื้อ:</b> <code>flushPendingCycleCut</code> (ก่อนเขียน) ตัดรอบเก่าถ้าวันซื้อ &gt; วันขายล่าสุด · <code>afterBuyContinuity</code> (หลังเขียน) ผูกแถวรอบเก่าเข้ารอบใหม่ด้วยคอลัมน์ “รอบต่อเนื่อง (ซื้อคืนวันเดียวกัน)”</li>
+    <li>สูตรต้นทุนเฉลี่ยใน Holdings/Realized ถูกปรับให้นับ “ชื่อนี้ หรือ รอบต่อเนื่อง = ชื่อนี้” · สำรองสูตรเดิมในชีตซ่อน (<code>restoreAvgCostFormulas</code> กู้คืนได้)</li>
+  </ul></div>
+</details>
+
+<details class="st k4" data-n="D">
+  <summary><span><span class="tag">แผน</span><b>Buy Ladder (แบ่งไม้)</b></span><i>⌄</i></summary>
+  <div class="body"><ul>
+    <li>ชีต <code>BuyLadder</code> (สร้างอัตโนมัติ): Ticker · Market · Direction · BasePrice · Created · LegsJSON · Round … · สูงสุด 30 ไม้/หุ้น · ไม่แตะ BuyPlan เดิม</li>
+    <li>Direction: <b>down</b> (ซื้อเมื่อราคาลง) / <b>up</b> · ตรวจแค่ราคาตั้งต้น &gt; 0 และทุกไม้มีราคา+ยอดเงิน · ไม่บังคับลำดับราคา</li>
+    <li>จับคู่สถานะจาก Transaction Log (<code>_matchBuyLadderStatus</code>) ตามลำดับไม้ มีค่าเผื่อ <code>BUY_LADDER_TOLERANCE_PCT</code> = 0.5% (ปรับผ่าน Script Property ได้)</li>
+  </ul>
+  <p style="margin:8px 0 4px"><span class="pill p-done">done</span><span class="pill p-next">next</span><span class="pill p-pend">pending</span><span class="pill p-end">ended</span></p>
+  <ul>
+    <li>ไม้ที่กด “ซื้อแล้ว” เอง = <code>manual</code> (<code>markBuyLadderLegBought</code>, ยกเลิกได้ด้วย <code>unmarkBuyLadderLeg</code>) · รายการซื้อที่ถูกใช้โดย manual ถูกตัดออกจากการจับคู่อัตโนมัติ กันนับซ้ำ</li>
+    <li>ฟอร์มบันทึกซื้อโหลดไม้ที่เหลือ (<code>getBuyLadderLegOptions</code>) แล้วหลังบันทึกผูกไม้ให้</li>
+    <li><b>วงจรแผนจบ</b> (<code>_buyLadderLifecycle</code>): มีการขายหลังวันสร้างแผน = จบ · มีซื้อหลังวันขาย = เริ่มรอบใหม่ได้</li>
+    <li><b>ขาย:</b> <code>cancelBuyLadderOnSell</code> เก็บไม้ที่ done ไว้ ตัดไม้ที่ค้างและคืนเงินจอง · ไม่เหลือไม้ = ลบแผน · บันทึกประวัติ <code>ladder_cancelled_on_sell</code></li>
+    <li>ต้องทำ <b>ก่อน</b> ตัดรอบ เพราะอาศัยชื่อหุ้นเดิม</li>
+  </ul></div>
+</details>
+
+<details class="st k5" data-n="E">
+  <summary><span><span class="tag">ข้อมูลกลาง</span><b>Stock_Master (กลุ่ม/บริษัท)</b></span><i>⌄</i></summary>
+  <div class="body"><ul>
+    <li>ชีต <code>Stock_Master</code>: A Ticker · B บริษัท/กองทุน · C Sector (12 กลุ่ม) · ข้อมูลเริ่มแถว 2 · <b>ชีตชนะค่าตั้งต้นเสมอ</b></li>
+    <li>ลำดับหากลุ่ม: ที่ตั้งเองใน StockMode/Watchlist → Stock_Master → รายชื่อตั้งต้นในโค้ด → Yahoo (เฉพาะหุ้นใหม่)</li>
+    <li><code>stockMasterEnsure</code> ถูกเรียกเมื่อ ซื้อหุ้นใหม่ · เพิ่ม Watchlist · เพิ่มที่สนใจ · เพิ่ม StockMode · กดปุ่ม 🔄 จับกลุ่ม (<code>syncStockMasterAll</code>)</li>
+    <li>ทุกจุดครอบ try/catch ไม่ให้การบันทึกหลักล้ม</li>
+  </ul></div>
+</details>
+
+<details class="st k3" data-n="F">
+  <summary><span><span class="tag">ดูแล</span><b>ล้างข้อมูล (runCleanup)</b></span><i>⌄</i></summary>
+  <div class="body"><ul>
+    <li>ปุ่ม “🧹 ล้างข้อมูลตอนนี้” ในหน้า Settings เรียก <code>runCleanup</code></li>
+    <li>ล้างแถวค้างของหุ้นที่ขายหมดแล้วใน Backend_ATR (ไทย/สหรัฐ) · ATR ฝั่งพอร์ต · StockMode</li>
+    <li>ล้างราคาปัจจุบัน (Holdings col H) ของแถว _cN ที่ขายหมด · ถ้าเซลล์เป็นสูตรจะไม่แตะ (นับเป็น skipped)</li>
+  </ul></div>
+</details>
+
+</div>
+
+<h2>ชีตที่เกี่ยวข้อง</h2>
+<div class="tw"><table>
+<tr><th>ชีต</th><th>ใครเขียน</th><th>เมื่อไหร่</th></tr>
+<tr><td>US_TRANS / TH_TRANS</td><td>บันทึกซื้อ/ขาย · ตัดรอบ</td><td>เพิ่มแถว · เปลี่ยนชื่อ → _cN</td></tr>
+<tr><td>Holdings · Realized P&amp;L</td><td>Step A · ตัดรอบ</td><td>เติมแถว ticker · เปลี่ยนชื่อ</td></tr>
+<tr><td>StockMode</td><td>Step 2 · ตัดรอบ</td><td>เพิ่มแถว · ล้างแถวเมื่อตัดรอบ</td></tr>
+<tr><td>BuyLadder</td><td>แผนแบ่งไม้ · ขาย</td><td>บันทึกแผน · ตัดไม้ที่ค้าง</td></tr>
+<tr><td>Stock_Master</td><td>ซื้อหุ้นใหม่ · sync</td><td>จับกลุ่ม/ชื่อบริษัท</td></tr>
+<tr><td>Cycle Rule</td><td>Script Property</td><td>สลับโหมดตัดรอบ</td></tr>
+</table></div>
+
+<h2>ข้อสังเกต</h2>
+<div class="warn"><b>⚠️ ควรรู้</b>
+<ul style="padding-left:18px;margin-top:4px">
+<li>ตัดรอบแล้วแถว StockMode ถูก <b>ล้าง</b> → ซื้อชื่อเดิมอีกครั้งต้องตั้งโหมด/เกณฑ์ใหม่ (Step 2 ขึ้นอีกรอบ) ค่าที่เคยตั้งไม่ถูกคัดลอกให้</li>
+<li>ใน <code>webapp_10_stock_lifecycle.gs</code> มีหมายเหตุว่า <code>BACKEND_ATR.TH_TICKER/TH_ATR</code> ใน config.gs (3,4) ไม่ตรงกับชีตจริง (5,6) ควรแก้ค่าใน config ให้ตรง</li>
+<li>การตัดรอบและ hook ต่าง ๆ ทำใน request เดียวกับการบันทึก (ใต้ DocumentLock 20 วินาที) ถ้าชีตใหญ่มากอาจใกล้เวลาล็อก</li>
+</ul></div>
+
+<h2>ลำดับโมดูลที่เสนอ</h2>
+<ol class="next">
+  <li><em>1</em><span><b>เมนูบันทึก</b><small>สรุปแล้ว</small></span></li>
+  <li><em>2</em><span><b>Stock Lifecycle</b><small>สรุปแล้ว (หน้านี้)</small></span></li>
+  <li class="now"><em>3</em><span><b>Holdings และ P/L</b><small><code>getHoldingsData</code> แกนที่ทุกหน้าใช้</small></span></li>
+  <li><em>4</em><span><b>หน้าแรก</b><small>Dashboard · Summary · เกณฑ์ความเสี่ยง · พฤติกรรมพอร์ต · ทางลัด</small></span></li>
+  <li><em>5</em><span><b>วิเคราะห์ 5 แท็บ</b><small>เชิงตัวเลข · กำลังติดตาม · Watchlist · จับตาหุ้นที่เคยขาย · หุ้นที่ขาย</small></span></li>
+  <li><em>6</em><span><b>เพิ่มเติม: วิเคราะห์และตัดสินใจ</b><small>เชิงกลยุทธ์ · กราฟ · ศูนย์ตัดสินใจ · จำลองโยกเงิน · เป้าหมาย</small></span></li>
+  <li><em>7</em><span><b>ตลาดสหรัฐ</b><small>Pre-market · Real-market · เตือน LINE</small></span></li>
+  <li><em>8</em><span><b>การเงินและภาษี</b><small>ปันผลรายปี · Fee · Tax · เงินเข้า-ออก · ปฏิทิน · ตรวจเงินปันผล/กำไร</small></span></li>
+  <li><em>9</em><span><b>ระบบ</b><small>Settings · Trigger · PIN · โน้ตลับ · FAQ</small></span></li>
+</ol>
+
+<footer>สรุปจากโค้ด stock_management-main-v283 · ธีม Neon Glossy &amp; Depth</footer>
+</div>
+</body>
+</html>

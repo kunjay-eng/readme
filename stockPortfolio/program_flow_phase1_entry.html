@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Program Flow · เฟส 1 · เมนูบันทึก</title>
+<style>
+:root{
+  --bg:#050505; --bg2:#0A0E17; --tx:#E6EEF8; --dim:#8A97B0; --line:rgba(255,255,255,.09);
+  --cy:#22D3EE; --mg:#E879F9; --gr:#34FF9A; --yl:#FBBF24; --rd:#FB7185; --pu:#C084FC;
+}
+*{box-sizing:border-box;margin:0}
+html{background:var(--bg)}
+body{font-family:'Noto Sans Thai','Sarabun',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--tx);line-height:1.6;font-size:15px;
+  background:radial-gradient(900px 420px at 85% -5%,rgba(192,132,252,.16),transparent 60%),radial-gradient(800px 420px at 0% 0%,rgba(34,211,238,.14),transparent 55%),linear-gradient(180deg,var(--bg2),var(--bg) 420px);
+  padding:max(18px,env(safe-area-inset-top)) 16px max(40px,env(safe-area-inset-bottom));min-height:100vh}
+.wrap{max-width:760px;margin:0 auto}
+.glass{position:relative;border-radius:20px;border:1px solid rgba(34,211,238,.28);background:linear-gradient(160deg,rgba(18,28,48,.82),rgba(8,12,22,.9));
+  box-shadow:0 0 22px rgba(34,211,238,.1),0 14px 30px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.1)}
+.glass::before{content:"";position:absolute;inset:0 0 auto 0;height:42%;border-radius:20px 20px 0 0;background:linear-gradient(180deg,rgba(255,255,255,.055),transparent);pointer-events:none}
+.hero{padding:20px 18px;margin-bottom:14px}
+.hero::after{content:"";position:absolute;left:12%;right:12%;bottom:0;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--cy),var(--mg),transparent);box-shadow:0 0 12px rgba(34,211,238,.8)}
+.phase{display:inline-block;font-size:12px;font-weight:800;color:#06121a;background:linear-gradient(135deg,var(--cy),var(--pu));padding:2px 12px;border-radius:99px;box-shadow:0 0 14px rgba(34,211,238,.5)}
+h1{font-size:26px;line-height:1.25;margin:10px 0 4px;color:#EAF7FF;text-shadow:0 0 16px rgba(34,211,238,.5)}
+.sub{color:var(--dim);font-size:13px}
+h2{font-size:18px;margin:26px 2px 10px;color:#F0E9FF;text-shadow:0 0 12px rgba(192,132,252,.5)}
+.tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media(min-width:560px){.tabs{grid-template-columns:repeat(4,1fr)}}
+.tab{padding:10px 10px;border-radius:14px;font-size:13px;font-weight:700;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+.tab small{display:block;color:var(--dim);font-weight:500;font-size:11.5px}
+.tab.s{border-color:rgba(34,211,238,.5);box-shadow:0 0 14px rgba(34,211,238,.18)}
+.tab.m{border-color:rgba(52,255,154,.45)}
+.tab.c{border-color:rgba(251,191,36,.4)}
+/* flow */
+.flow{position:relative;margin-left:14px;padding-left:20px;border-left:2px solid transparent;border-image:linear-gradient(180deg,var(--cy),var(--pu),var(--gr)) 1}
+details.st{position:relative;margin:0 0 12px;border-radius:16px;border:1px solid var(--line);background:rgba(10,14,23,.85);box-shadow:0 8px 20px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);overflow:hidden}
+details.st::before{content:attr(data-n);position:absolute;left:-39px;top:12px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:#06121a;background:var(--k,var(--cy));box-shadow:0 0 14px var(--k,var(--cy))}
+details.st[open]{border-color:var(--k,var(--cy));box-shadow:0 0 18px color-mix(in srgb,var(--k,var(--cy)) 30%,transparent),0 8px 20px rgba(0,0,0,.5)}
+summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;-webkit-tap-highlight-color:transparent}
+summary::-webkit-details-marker{display:none}
+summary b{font-size:15px}
+summary i{font-style:normal;color:var(--dim);transition:transform .2s}
+details[open] summary i{transform:rotate(180deg)}
+.tag{font-size:11px;font-weight:800;padding:1px 9px;border-radius:99px;margin-right:6px;color:#06121a;background:var(--k,var(--cy))}
+.body{padding:0 14px 14px;font-size:14px;color:#C9D4E6}
+.body ul{padding-left:18px}.body li{margin:3px 0}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:var(--cy);background:rgba(34,211,238,.09);padding:1px 6px;border-radius:6px;word-break:break-word}
+.k1{--k:var(--cy)}.k2{--k:var(--mg)}.k3{--k:var(--yl)}.k4{--k:var(--gr)}.k5{--k:var(--pu)}
+.split{display:grid;gap:10px;grid-template-columns:1fr}
+@media(min-width:560px){.split{grid-template-columns:1fr 1fr}}
+.box{padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:13.5px}
+.box h3{font-size:14px;margin-bottom:4px}
+.buy{border-color:rgba(52,255,154,.45)}.buy h3{color:var(--gr)}
+.sell{border-color:rgba(251,113,133,.45)}.sell h3{color:var(--rd)}
+.tw{overflow-x:auto;border-radius:14px;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
+th,td{padding:9px 11px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--cy);background:rgba(34,211,238,.07);font-weight:700}
+tr:last-child td{border-bottom:0}
+.warn{padding:14px;border-radius:16px;border:1px solid rgba(251,191,36,.5);background:linear-gradient(160deg,rgba(251,191,36,.1),rgba(10,14,23,.9));box-shadow:0 0 18px rgba(251,191,36,.12)}
+.warn b{color:var(--yl)}
+.next{list-style:none;padding:0;display:grid;gap:8px}
+.next li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:13.5px}
+.next li.now{border-color:rgba(34,211,238,.6);box-shadow:0 0 16px rgba(34,211,238,.2)}
+.next em{font-style:normal;font-weight:800;color:#06121a;background:var(--pu);border-radius:8px;padding:0 8px;min-width:30px;text-align:center}
+.next li.now em{background:var(--cy)}
+.next small{display:block;color:var(--dim)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--dim);margin:6px 2px 12px}
+.legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--k);box-shadow:0 0 8px var(--k)}
+footer{margin-top:26px;text-align:center;color:var(--dim);font-size:12px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="glass hero">
+  <span class="phase">เฟส 1</span>
+  <h1>เมนูบันทึก</h1>
+  <p class="sub">สรุป Program Flow จากโค้ดจริง · ระบบจัดการหุ้น v283 · แตะแต่ละขั้นเพื่อดูรายละเอียด</p>
+</header>
+
+<h2>แท็บย่อยในเมนูบันทึก (8 แท็บ)</h2>
+<div class="tabs">
+  <div class="tab s">🇺🇸 สหรัฐ<small>saveUSStock</small></div>
+  <div class="tab s">🇹🇭 ไทย<small>saveTHStock</small></div>
+  <div class="tab m">🎁 ปันผล<small>saveDividend</small></div>
+  <div class="tab m">💱 แลกเงิน<small>saveCurrencyExchange</small></div>
+  <div class="tab m">🏦 กองทุน<small>saveFundTransaction</small></div>
+  <div class="tab m">💵 ฝาก/ถอน<small>saveCashFlow</small></div>
+  <div class="tab c">NAV<small>updateFundNAV</small></div>
+  <div class="tab c">🔔 แจ้งเตือนค่าเงิน<small>saveFXAlertSettings</small></div>
+</div>
+<p class="legend" style="margin-top:10px"><span style="--k:var(--cy)">ซื้อ/ขายหุ้น (มี hook)</span><span style="--k:var(--gr)">บันทึกรายการเงิน</span><span style="--k:var(--yl)">ตั้งค่า/อัปเดต</span></p>
+
+<h2>Flow หลัก: ซื้อ/ขายหุ้น (US · TH)</h2>
+<div class="legend"><span style="--k:var(--cy)">หน้าเว็บ</span><span style="--k:var(--mg)">Server (.gs)</span><span style="--k:var(--yl)">ชีต</span><span style="--k:var(--gr)">หลังบันทึก</span></div>
+
+<div class="flow">
+
+<details class="st k1" data-n="1" open>
+  <summary><span><span class="tag">หน้าเว็บ</span><b>กรอกฟอร์ม</b></span><i>⌄</i></summary>
+  <div class="body"><ul>
+    <li>เลือก <b>ซื้อ/ขาย</b> → <code>setType</code> → เปิดช่องจดเหตุผล (<code>jnOnTypeChange</code>)</li>
+    <li>พิมพ์ ticker → <code>onStockTickerInput</code> (หน่วง 0.5 วิ)</li>
+  </ul>
+  <div class="split" style="margin-top:8px">
+    <div class="box buy"><h3>ซื้อ</h3>โหลดไม้ในแผนแบ่งไม้ <code>getBuyLadderLegOptions</code> · เลือกไม้ถัดไปให้อัตโนมัติ</div>
+    <div class="box sell"><h3>ขาย</h3>ดึงจำนวนที่ขายได้ <code>getSellableQty</code> → <code>stockSellableCache</code> · มีปุ่ม “ขายทั้งหมด”</div>
+  </div>
+  <ul style="margin-top:8px">
+    <li>🇺🇸 มีคอมมิชชัน · TAF · VAT · อัตราแลกเปลี่ยน (ดึงค่าเริ่มต้นจาก <code>getFXAlertSettings</code>)</li>
+    <li>🇹🇭 มีคอมมิชชัน · ค่าธรรมเนียม · VAT</li>
+    <li>🇺🇸 ใช้ OCR กรอกให้ได้ (<code>openOcrUS</code>)</li>
+  </ul></div>
+</details>
+
+<details class="st k1" data-n="2">
+  <summary><span><span class="tag">หน้าเว็บ</span><b>กดบันทึก → ตรวจก่อนส่ง</b></span><i>⌄</i></summary>
+  <div class="body"><ul>
+    <li><code>validate</code> ช่องที่ต้องกรอก</li>
+    <li>ขาย: เช็คจำนวนไม่เกินที่มี</li>
+    <li><code>jnCapture</code> เก็บเหตุผลที่จดไว้</li>
+    <li><code>_subBegin</code>: กันกดซ้ำ (<code>_subBusy</code>) · สร้าง <code>requestId</code> (ข้อมูลเดิม = ID เดิม) · ตั้งเวลากันค้าง 60 วิ</li>
+    <li>เรียก <code>saveUSStock</code> / <code>saveTHStock</code></li>
+  </ul></div>
+</details>
+
+<details class="st k2" data-n="3">
+  <summary><span><span class="tag">Server</span><b>ตัวกันบันทึกซ้ำ</b></span><i>⌄</i></summary>
+  <div class="body"><ul>
+    <li><code>_withIdempotentSave</code> ล็อกเอกสาร (DocumentLock) นาน 20 วิ · ชนกัน = ตอบ busy</li>
+    <li>มี <code>requestId</code>: เคยสำเร็จแล้ว (แคช 6 ชม.) → คืนผลเดิม <code>duplicate:true</code></li>
+    <li>ไม่มี <code>requestId</code>: เนื้อหาเหมือนเดิมใน 90 วิ → ปฏิเสธ</li>
+    <li>ผ่านแล้วจึงเรียก <code>_saveUSStockImpl</code> / <code>_saveTHStockImpl</code> · ใช้ CacheService เท่านั้น ไม่มีชีตใหม่</li>
+  </ul></div>
+</details>
+
+<details class="st k3" data-n="4">
+  <summary><span><span class="tag">ชีต</span><b>เขียนแถวธุรกรรม</b></span><i>⌄</i></summary>
+  <div class="body"><ul>
+    <li>ซื้อ: <code>flushPendingCycleCut</code> ตัดรอบเก่าก่อน (โหมด sameday)</li>
+    <li>หาแถวว่างถัดไป <code>_getNextEmptyRow</code> → เขียน วันที่ · ticker · ประเภท · จำนวน · ราคา · ค่าธรรมเนียม (🇺🇸 + อัตราแลกเปลี่ยน)</li>
+    <li>ชีต <code>US_TRANS</code> / <code>TH_TRANS</code> · จำนวนหุ้นสหรัฐเก็บ 7 ตำแหน่ง</li>
+  </ul></div>
+</details>
+
+<details class="st k2" data-n="5">
+  <summary><span><span class="tag">Server</span><b>Hook หลังเขียน</b></span><i>⌄</i></summary>
+  <div class="body">
+  <div class="split">
+    <div class="box buy"><h3>ซื้อ</h3><ul style="padding-left:16px">
+      <li><code>processBuyAndCheckStockMode</code></li>
+      <li><code>afterBuyContinuity</code></li>
+      <li><code>stockMasterEnsure</code> จับกลุ่ม/ชื่อบริษัท</li>
+      <li>หุ้นใหม่ → อัปเดตราคา + <code>needStockMode</code></li></ul></div>
+    <div class="box sell"><h3>ขาย</h3><ul style="padding-left:16px">
+      <li><code>cancelBuyLadderOnSell</code> ยกเลิกไม้ที่ยังไม่ซื้อ + คืนเงินจอง</li>
+      <li><code>checkAndProcessSellCycle</code> ขายหมด → ตัดรอบ <code>_cN</code></li></ul></div>
+  </div>
+  <ul style="margin-top:8px">
+    <li>Hook พัง = แค่ log ไม่ทำให้รายการหลักเสียหาย</li>
+    <li>ปิดท้าย: ล้างแคชธุรกรรม · แคชชีต · <code>_holdingsDataMemo</code> แล้วคืน <code>{success,row,needStockMode,ladderCancelled,cycle}</code></li>
+  </ul></div>
+</details>
+
+<details class="st k4" data-n="6">
+  <summary><span><span class="tag">หลังบันทึก</span><b>หน้าเว็บจัดการผล</b></span><i>⌄</i></summary>
+  <div class="body"><ul>
+    <li>toast “✅ บันทึกแล้ว row N” (ซ้ำ = “ไม่บันทึกซ้ำ”) · ล้างฟอร์ม · <code>holdLoaded=false</code> ให้ Holdings โหลดใหม่</li>
+    <li><code>jnSave</code> เก็บเหตุผล · <code>linkBuyToLadderLeg</code> ผูกไม้</li>
+    <li>แจ้งผลยกเลิกไม้ (<code>notifyLadderCancelled</code>) และผลตัดรอบ (<code>notifyCycleResult</code>)</li>
+    <li>ซื้อ: ถ้าหุ้นอยู่ใน Watchlist → ถามนำออก (<code>offerRemoveFromWatchlist</code>)</li>
+    <li>หุ้นใหม่ → เปิด StockMode Step 2 → <code>submitStockModeStep2</code> → <code>saveNewStockMode</code></li>
+    <li>ล้มเหลว: แสดง error + ข้อความ “กดบันทึกอีกครั้งได้ ระบบกันซ้ำให้”</li>
+  </ul></div>
+</details>
+
+</div>
+
+<h2>แท็บที่เหลือ</h2>
+<div class="tw"><table>
+<tr><th>แท็บ</th><th>ฟังก์ชัน server</th><th>ลักษณะ</th></tr>
+<tr><td>🎁 ปันผล</td><td><code>saveDividend</code></td><td>ผ่านตัวกันซ้ำ · เขียนชีต DIV (XD · วันรับ · ปันผล/หุ้น · รวม · ภาษีหัก ณ ที่จ่าย)</td></tr>
+<tr><td>💱 แลกเงิน</td><td><code>saveCurrencyExchange</code></td><td>ทิศทาง THB↔USD · จำนวนต้นทาง/ปลายทาง/อัตรา กรอกเอง</td></tr>
+<tr><td>🏦 กองทุน</td><td><code>saveFundTransaction</code></td><td>ซื้อ/ขาย · ตรวจหน่วยที่ขายได้ · แล้วตั้ง <code>holdLoaded=false</code></td></tr>
+<tr><td>💵 ฝาก/ถอน</td><td><code>saveCashFlow</code></td><td>Deposit / Withdrawal + หมายเหตุ</td></tr>
+<tr><td>NAV</td><td><code>updateFundNAV</code></td><td>รายชื่อกองทุนมาจาก <code>getHoldingsData</code></td></tr>
+<tr><td>🔔 แจ้งเตือนค่าเงิน</td><td><code>saveFXAlertSettings</code></td><td>Alert_Buy_1 · Alert_Buy_2 · Alert_Sell</td></tr>
+</table></div>
+
+<h2>ข้อสังเกต</h2>
+<div class="warn"><b>⚠️ ความเสี่ยงบันทึกซ้ำ</b><br>
+เฉพาะ <b>ซื้อ/ขายหุ้นและปันผล</b> ที่มีตัวกันซ้ำสองชั้น (หน้าเว็บ + server) ส่วน <b>แลกเงิน · กองทุน · ฝาก/ถอน · NAV</b> ยังไม่มี ถ้าเน็ตช้าแล้วกดซ้ำอาจได้แถวซ้ำ — เสนอให้เอา <code>_subBegin</code> และ <code>_withIdempotentSave</code> มาครอบในเฟสถัดไป</div>
+
+<h2>ลำดับโมดูลที่เสนอ</h2>
+<ol class="next">
+  <li><em>1</em><span><b>เมนูบันทึก</b><small>สรุปเรียบร้อย (หน้านี้)</small></span></li>
+  <li class="now"><em>2</em><span><b>Stock Lifecycle</b><small>ตัดรอบ · StockMode · Buy Ladder · Continuity — ปลายทางของ hook ข้างบนโดยตรง</small></span></li>
+  <li><em>3</em><span><b>Holdings และ P/L</b><small><code>getHoldingsData</code> แกนที่ทุกหน้าใช้</small></span></li>
+  <li><em>4</em><span><b>หน้าแรก</b><small>Dashboard · Summary · เกณฑ์ความเสี่ยง · พฤติกรรมพอร์ต · ทางลัด</small></span></li>
+  <li><em>5</em><span><b>วิเคราะห์ 5 แท็บ</b><small>เชิงตัวเลข · กำลังติดตาม · Watchlist · จับตาหุ้นที่เคยขาย · หุ้นที่ขาย</small></span></li>
+  <li><em>6</em><span><b>เพิ่มเติม: วิเคราะห์และตัดสินใจ</b><small>เชิงกลยุทธ์ · กราฟ · ศูนย์ตัดสินใจ · จำลองโยกเงิน · เป้าหมาย</small></span></li>
+  <li><em>7</em><span><b>ตลาดสหรัฐ</b><small>Pre-market · Real-market · เตือน LINE</small></span></li>
+  <li><em>8</em><span><b>การเงินและภาษี</b><small>ปันผลรายปี · Fee · Tax · เงินเข้า-ออก · ปฏิทิน · ตรวจเงินปันผล/กำไร</small></span></li>
+  <li><em>9</em><span><b>ระบบ</b><small>Settings · Trigger · PIN · โน้ตลับ · FAQ</small></span></li>
+</ol>
+
+<footer>สรุปจากโค้ด stock_management-main-v283 · ธีม Neon Glossy &amp; Depth</footer>
+</div>
+</body>
+</html>

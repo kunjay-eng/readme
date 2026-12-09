@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Program Flow · เฟส 3 · Holdings และ P/L</title>
+<style>
+:root{
+  --bg:#050505; --bg2:#0A0E17; --tx:#E6EEF8; --dim:#8A97B0; --line:rgba(255,255,255,.09);
+  --cy:#22D3EE; --mg:#E879F9; --gr:#34FF9A; --yl:#FBBF24; --rd:#FB7185; --pu:#C084FC;
+}
+*{box-sizing:border-box;margin:0}
+html{background:var(--bg)}
+body{font-family:'Noto Sans Thai','Sarabun',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--tx);line-height:1.6;font-size:15px;
+  background:radial-gradient(900px 420px at 85% -5%,rgba(192,132,252,.16),transparent 60%),radial-gradient(800px 420px at 0% 0%,rgba(34,211,238,.14),transparent 55%),linear-gradient(180deg,var(--bg2),var(--bg) 420px);
+  padding:max(18px,env(safe-area-inset-top)) 16px max(40px,env(safe-area-inset-bottom));min-height:100vh}
+.wrap{max-width:760px;margin:0 auto}
+.glass{position:relative;border-radius:20px;border:1px solid rgba(34,211,238,.28);background:linear-gradient(160deg,rgba(18,28,48,.82),rgba(8,12,22,.9));
+  box-shadow:0 0 22px rgba(34,211,238,.1),0 14px 30px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.1)}
+.glass::before{content:"";position:absolute;inset:0 0 auto 0;height:42%;border-radius:20px 20px 0 0;background:linear-gradient(180deg,rgba(255,255,255,.055),transparent);pointer-events:none}
+.hero{padding:20px 18px;margin-bottom:14px}
+.hero::after{content:"";position:absolute;left:12%;right:12%;bottom:0;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--cy),var(--mg),transparent);box-shadow:0 0 12px rgba(34,211,238,.8)}
+.phase{display:inline-block;font-size:12px;font-weight:800;color:#06121a;background:linear-gradient(135deg,var(--cy),var(--pu));padding:2px 12px;border-radius:99px;box-shadow:0 0 14px rgba(34,211,238,.5)}
+h1{font-size:26px;line-height:1.25;margin:10px 0 4px;color:#EAF7FF;text-shadow:0 0 16px rgba(34,211,238,.5)}
+.sub{color:var(--dim);font-size:13px}
+h2{font-size:18px;margin:26px 2px 10px;color:#F0E9FF;text-shadow:0 0 12px rgba(192,132,252,.5)}
+.tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media(min-width:560px){.tabs{grid-template-columns:repeat(4,1fr)}}
+.tab{padding:10px 10px;border-radius:14px;font-size:13px;font-weight:700;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+.tab small{display:block;color:var(--dim);font-weight:500;font-size:11.5px}
+.tab.s{border-color:rgba(34,211,238,.5);box-shadow:0 0 14px rgba(34,211,238,.18)}
+.tab.m{border-color:rgba(52,255,154,.45)}
+.tab.c{border-color:rgba(251,191,36,.4)}
+/* flow */
+.flow{position:relative;margin-left:14px;padding-left:20px;border-left:2px solid transparent;border-image:linear-gradient(180deg,var(--cy),var(--pu),var(--gr)) 1}
+details.st{position:relative;margin:0 0 12px;border-radius:16px;border:1px solid var(--line);background:rgba(10,14,23,.85);box-shadow:0 8px 20px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);overflow:hidden}
+details.st::before{content:attr(data-n);position:absolute;left:-39px;top:12px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:#06121a;background:var(--k,var(--cy));box-shadow:0 0 14px var(--k,var(--cy))}
+details.st[open]{border-color:var(--k,var(--cy));box-shadow:0 0 18px color-mix(in srgb,var(--k,var(--cy)) 30%,transparent),0 8px 20px rgba(0,0,0,.5)}
+summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;-webkit-tap-highlight-color:transparent}
+summary::-webkit-details-marker{display:none}
+summary b{font-size:15px}
+summary i{font-style:normal;color:var(--dim);transition:transform .2s}
+details[open] summary i{transform:rotate(180deg)}
+.tag{font-size:11px;font-weight:800;padding:1px 9px;border-radius:99px;margin-right:6px;color:#06121a;background:var(--k,var(--cy))}
+.body{padding:0 14px 14px;font-size:14px;color:#C9D4E6}
+.body ul{padding-left:18px}.body li{margin:3px 0}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:var(--cy);background:rgba(34,211,238,.09);padding:1px 6px;border-radius:6px;word-break:break-word}
+.k1{--k:var(--cy)}.k2{--k:var(--mg)}.k3{--k:var(--yl)}.k4{--k:var(--gr)}.k5{--k:var(--pu)}
+.split{display:grid;gap:10px;grid-template-columns:1fr}
+@media(min-width:560px){.split{grid-template-columns:1fr 1fr}}
+.box{padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:13.5px}
+.box h3{font-size:14px;margin-bottom:4px}
+.buy{border-color:rgba(52,255,154,.45)}.buy h3{color:var(--gr)}
+.sell{border-color:rgba(251,113,133,.45)}.sell h3{color:var(--rd)}
+.tw{overflow-x:auto;border-radius:14px;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
+th,td{padding:9px 11px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--cy);background:rgba(34,211,238,.07);font-weight:700}
+tr:last-child td{border-bottom:0}
+.warn{padding:14px;border-radius:16px;border:1px solid rgba(251,191,36,.5);background:linear-gradient(160deg,rgba(251,191,36,.1),rgba(10,14,23,.9));box-shadow:0 0 18px rgba(251,191,36,.12)}
+.warn b{color:var(--yl)}
+.next{list-style:none;padding:0;display:grid;gap:8px}
+.next li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:13.5px}
+.next li.now{border-color:rgba(34,211,238,.6);box-shadow:0 0 16px rgba(34,211,238,.2)}
+.next em{font-style:normal;font-weight:800;color:#06121a;background:var(--pu);border-radius:8px;padding:0 8px;min-width:30px;text-align:center}
+.next li.now em{background:var(--cy)}
+.next small{display:block;color:var(--dim)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--dim);margin:6px 2px 12px}
+.legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--k);box-shadow:0 0 8px var(--k)}
+footer{margin-top:26px;text-align:center;color:var(--dim);font-size:12px}
+
+.life{display:grid;gap:0;margin:0 0 6px}
+.lf{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:stretch}
+.lf .dot{display:grid;place-items:center;position:relative}
+.lf .dot::after{content:"";position:absolute;top:34px;bottom:-4px;width:2px;background:linear-gradient(180deg,var(--k),transparent)}
+.lf:last-child .dot::after{display:none}
+.lf .dot b{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:15px;background:var(--k);color:#06121a;box-shadow:0 0 14px var(--k)}
+.lf .card{margin-bottom:10px;padding:10px 13px;border-radius:14px;border:1px solid var(--line);background:rgba(10,14,23,.85);font-size:13.5px}
+.lf .card b{display:block;color:var(--k);font-size:14.5px}
+.lf .card small{color:var(--dim);display:block;margin-top:2px}
+.rule{display:grid;gap:10px}
+@media(min-width:560px){.rule{grid-template-columns:1fr 1fr}}
+.pill{display:inline-block;font-size:11.5px;font-weight:800;border-radius:99px;padding:0 9px;margin-right:4px;color:#06121a}
+.p-done{background:var(--gr)}.p-next{background:var(--cy)}.p-pend{background:var(--yl)}.p-end{background:#64748B;color:#fff}
+
+.layers{display:grid;gap:8px;margin-bottom:6px}
+.ly{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;padding:10px 13px;border-radius:14px;border:1px solid var(--k);background:rgba(10,14,23,.85);box-shadow:0 0 14px color-mix(in srgb,var(--k) 18%,transparent);font-size:13.5px}
+.ly b{color:var(--k);white-space:nowrap}
+.ly small{display:block;color:var(--dim)}
+.arrow{text-align:center;color:var(--dim);line-height:1;margin:-2px 0}
+.axes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.axes .box{text-align:center;padding:10px 6px;font-size:12.5px}
+.axes .box h3{font-size:13px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="glass hero">
+  <span class="phase">เฟส 3</span>
+  <h1>Holdings และ P/L</h1>
+  <p class="sub">แกนข้อมูลที่ทุกหน้าใช้ร่วมกัน: ชีต → <code>getHoldingsData</code> → <code>holdState</code> → หน้าจอ · สรุปจากโค้ดจริง v283 · แตะแต่ละหัวข้อเพื่อดูรายละเอียด</p>
+</header>
+
+<h2>เส้นทางข้อมูล 4 ชั้น</h2>
+<div class="layers">
+  <div class="ly" style="--k:var(--yl)"><b>1 ชีต</b><span>Holdings US / TH / กองทุน<small>มูลค่า · กำไร · % มาจากสูตรในชีต (col I–K) · GAS เขียนแค่ราคาปัจจุบัน (col H)</small></span></div>
+  <div class="arrow">▼</div>
+  <div class="ly" style="--k:var(--mg)"><b>2 Server</b><span><code>getHoldingsData</code><small>อ่านชีต + ราคาซื้อต่ำสุด + เรทบาท · จำไว้ในหน่วยความจำ (memo) ตลอด 1 execution</small></span></div>
+  <div class="arrow">▼</div>
+  <div class="ly" style="--k:var(--cy)"><b>3 หน้าเว็บ</b><span><code>holdState</code> + แคชในเครื่อง<small>us · th · fund · fx · <code>holdLoaded</code> · แคช <code>holdCache_v1</code></small></span></div>
+  <div class="arrow">▼</div>
+  <div class="ly" style="--k:var(--gr)"><b>4 หน้าจอ</b><span>Holdings · Summary · วิเคราะห์ · กำลังติดตาม<small>หลายหน้าใช้ <code>holdState</code> ร่วมกัน ไม่ดึงซ้ำถ้า <code>holdLoaded=true</code></small></span></div>
+</div>
+
+<h2>โครงหน้า Holdings (3 แกน)</h2>
+<div class="axes">
+  <div class="box"><h3>ตลาด</h3>🇺🇸 US<br>🇹🇭 TH<br>🏛️ กองทุน</div>
+  <div class="box"><h3>แท็บ</h3>📊 P/L<br>💼 Holdings</div>
+  <div class="box"><h3>มุมมอง</h3>📋 ตาราง<br>🗂️ การ์ด<br><small>(กองทุน = การ์ดเท่านั้น)</small></div>
+</div>
+<p class="sub" style="margin:8px 2px">ตัวกรอง: ทั้งหมด · กำไร · ขาดทุน · ลงหนัก (≤ −10%) · จำค่าแท็บ/มุมมอง/เรียง/โหมดคอลัมน์ไว้ใน localStorage</p>
+
+<h2>รายละเอียดแต่ละส่วน</h2>
+<div class="flow">
+
+<details class="st k2" data-n="A" open>
+  <summary><span><span class="tag">Server</span><b>getHoldingsData</b></span><i>⌄</i></summary>
+  <div class="body"><ul>
+    <li>ถ้ามี memo อยู่แล้วใน execution เดียวกัน → คืนทันที (<code>_holdingsDataMemo</code>)</li>
+    <li><code>getHoldings(sheet)</code> อ่านชีตตั้งแต่แถว 7 คอลัมน์ 1–18 ในครั้งเดียว · เก็บเฉพาะแถวที่ <b>จำนวนคงเหลือ &gt; 0</b></li>
+    <li><b>กันนับซ้ำ (v150):</b> ชื่อซ้ำที่ยังถืออยู่ นับเฉพาะแถวบนสุด · แถวที่ถูกตัดเก็บไว้ใน <code>_holdDupInfo</code> ให้ Dashboard เตือน</li>
+    <li>ฟิลด์ต่อหุ้น: ticker · sheetRow · sharesRemain · avgCost · totalCost · priceNow · valueNow · unrealizedPL · unrealizedPct · marketFull · dcaTarget · dcaBudget · note</li>
+    <li><code>getLowestBuyPriceMap</code>: ราคาซื้อต่ำสุดต่อหุ้นจากชีตธุรกรรม (ตัด <code>_cN</code> ทิ้ง = รวมทุกรอบ)</li>
+    <li><code>getFundHoldings</code>: ชื่อ · หน่วย · ต้นทุน · NAV · มูลค่า · P/L · สถานะ</li>
+    <li><code>getFxRate</code> → <code>fxRate</code> ใช้แสดงมูลค่า/กำไรหุ้น US เป็นบาท (ล้มเหลว = 0)</li>
+    <li>ล้าง memo ด้วย <code>_clearHoldingsDataMemo</code> ทุกครั้งที่เขียนชีตในรอบเดียวกัน (บันทึกซื้อ/ขาย · อัปเดตราคา · แก้โน้ต)</li>
+  </ul></div>
+</details>
+
+<details class="st k1" data-n="B">
+  <summary><span><span class="tag">หน้าเว็บ</span><b>โหลด: แสดงของเดิมก่อน แล้วอัปเดตเบื้องหลัง</b></span><i>⌄</i></summary>
+  <div class="body"><ul>
+    <li><code>loadHoldings</code>: ถ้า <code>holdState</code> ยังว่าง → อ่านแคช <code>holdCache_v1</code> วาดทันที (ไม่เห็นหน้าว่าง) · ไม่มีแคชถึงโชว์ spinner</li>
+    <li>เรียก <code>getHoldingsData</code> → เก็บ us/th/fund/fx → บันทึกแคช → <code>holdRenderAll</code></li>
+    <li>ถ้าดึงสดล้มเหลวแต่มีของเดิมอยู่ = แจ้ง “ใช้ข้อมูลรอบก่อนอยู่” ไม่ล้างหน้า</li>
+    <li>หลังข้อมูลหลักมา ค่อยโหลดส่วนเสริมต่อ: <code>loadSparklines</code> · <code>loadBuyRounds</code> (ยอดซื้อรายไม้ + เรท) · ลำดับที่จัดเอง <code>getStockListOrder</code> · แบนเนอร์ปฏิทิน</li>
+    <li>หน้าอื่นบันทึกเสร็จตั้ง <code>holdLoaded=false</code> → เปิด Holdings รอบหน้าโหลดใหม่</li>
+  </ul></div>
+</details>
+
+<details class="st k3" data-n="C">
+  <summary><span><span class="tag">ราคา</span><b>อัปเดตราคา (4 ทาง)</b></span><i>⌄</i></summary>
+  <div class="body">
+  <div class="tw"><table style="min-width:480px">
+    <tr><th>ทาง</th><th>ฟังก์ชัน</th><th>ขอบเขต</th></tr>
+    <tr><td>ปุ่ม ↻ ในหน้า Holdings</td><td><code>refreshHoldingsPrices(sub)</code></td><td>ตลาดที่เปิดอยู่ (US หรือ TH)</td></tr>
+    <tr><td>ปุ่มในเมนูเพิ่มเติม</td><td><code>updatePricesWeb</code></td><td>ไทย → รอ 0.5 วิ → สหรัฐ</td></tr>
+    <tr><td>การ์ดรายตัว (▶️ 30 วิ)</td><td><code>refreshCardPrice</code> + <code>writeLivePriceToHoldingsSheet</code></td><td>หุ้น 1 ตัว · เขียนเฉพาะ col H</td></tr>
+    <tr><td>หุ้นใหม่หลังซื้อ</td><td><code>updateSingleUSPrice</code> / <code>updateSingleThaiPrice</code></td><td>ตัวที่ยังไม่มี StockMode</td></tr>
+  </table></div>
+  <ul style="margin-top:8px">
+    <li><code>updateUSPrice</code>: เก็บหุ้นที่คงเหลือ &gt; 0 → ดึง Yahoo พร้อมกันทีเดียว (<code>_batchFetchYahooPrices</code>, ตัวที่พลาดค่อย fallback แบบ retry) → เขียนคอลัมน์ราคากลับครั้งเดียว</li>
+    <li>เสร็จแล้ว <code>flush</code> + ล้าง memo → หน้าเว็บ <code>holdLoaded=false</code> + <code>_holdSkipRounds=true</code> (ราคาเปลี่ยนอย่างเดียว ไม่โหลดรอบซื้อใหม่)</li>
+    <li>กันปุ่มค้าง: ถ้า server เงียบเกิน 120 วินาที ปล่อยปุ่มให้กดใหม่ ผลที่มาทีหลังยังถูกใช้</li>
+    <li>มูลค่า/กำไรไม่ถูกเขียนโดย GAS (บรรทัดที่เกี่ยวข้องถูก comment ไว้) — ชีตคำนวณเองจากสูตร</li>
+  </ul></div>
+</details>
+
+<details class="st k4" data-n="D">
+  <summary><span><span class="tag">แสดงผล</span><b>การ์ดสรุป + แท็บ P/L</b></span><i>⌄</i></summary>
+  <div class="body"><ul>
+    <li><code>renderHoldSummary</code>: มูลค่ารวม · กำไร/ขาดทุนรวม · ต้นทุนรวม · % · จำนวนตัว · ตัวดีสุด/แย่สุด · 🚦 บอร์ดสัญญาณ (<code>renderHoldSignals</code>) · US แสดง <code>$ ≈ ฿</code> ด้วย <code>holdState.fx</code></li>
+    <li>ค่า <code>unrealizedPct</code> จากชีตเป็นเศษส่วน หน้าเว็บคูณ 100 ตอนแสดง</li>
+    <li>แท็บ 📊 <b>P/L</b> (<code>renderPLChart</code>): เกจ % ต่อหุ้น · ยอดซื้อรายไม้ · สรุป Buy Ladder (<code>getBuyLadderBulk</code>) · Price Action · การ์ด TP/SL</li>
+    <li>แท็บ 💼 <b>Holdings</b>: ตาราง (เรียง: ลำดับของฉัน / มูลค่า / % / สัดส่วน · สลับคอลัมน์ P/L↔ราคา · ราคาคุ้มทุน) หรือการ์ด (หุ้นที่ปักหมุดขึ้นก่อน แล้วเรียงตามมูลค่า)</li>
+    <li>วาดเฉพาะแท็บที่เปิดอยู่ · แท็บอื่นแค่ตั้ง <code>_holdDirty</code> · วาดทีละชุด (<code>holdChunkRender</code>) ไม่บล็อกหน้าจอ</li>
+  </ul></div>
+</details>
+
+<details class="st k5" data-n="E">
+  <summary><span><span class="tag">เครื่องมือ</span><b>ปุ่มและโมดัลต่อหุ้น</b></span><i>⌄</i></summary>
+  <div class="body"><ul>
+    <li>📝 <b>โน้ต</b>: <code>updateHoldingNote</code> → Holdings col R</li>
+    <li>📌 <b>ปักหมุด</b>: <code>toggleHoldingPin</code> → StockMode (PINNED_AT) · ต้องมีแถวใน StockMode · ล้างแคชภาพรวมสัญญาณ</li>
+    <li>🔔 <b>เกณฑ์เตือนราคา</b>: <code>updateAlertThresholds</code> → StockMode col R/S (% ขึ้น / % ลง) · % ลงต้องน้อยกว่า % ขึ้น · เขียนสองช่องครั้งเดียว</li>
+    <li>🧮 <b>ถัวเฉลี่ย</b> (<code>openAvgCostCalculator</code>): คำนวณจาก FIFO ที่โหลดมา · บันทึก/ลบแผนต้นทุนได้</li>
+    <li>📐 <b>ขนาดไม้</b> (<code>openPositionSizeCalculator</code>): คิดจาก ATR หรือจุดตัดขาดทุน เทียบความเสี่ยง</li>
+    <li>💸 <b>เครื่องคิดเลขขาย</b> (<code>openSellCalculator</code>): หลายหุ้นพร้อมกัน · ปุ่ม “ขายทั้งหมด”</li>
+    <li>การ์ด TP/SL (<code>plcTps…</code>) ตั้ง/ล้างเกณฑ์ได้ มีพรีเซ็ตและ Trailing</li>
+  </ul></div>
+</details>
+
+</div>
+
+<h2>ฟังก์ชัน server ที่เกี่ยวข้อง</h2>
+<div class="tw"><table>
+<tr><th>ฟังก์ชัน</th><th>ไฟล์</th><th>หน้าที่</th></tr>
+<tr><td><code>getHoldingsData</code></td><td>webapp_02_holdings</td><td>แกนข้อมูล US/TH/กองทุน/เรท</td></tr>
+<tr><td><code>getHoldings</code> · <code>getFundHoldings</code></td><td>data.gs</td><td>อ่านชีต + กันซ้ำ</td></tr>
+<tr><td><code>getBuyRoundsData</code></td><td>webapp_38_buy_rounds</td><td>ยอดซื้อรายไม้ (อ่านอย่างเดียว) · US ใช้เรท ณ วันซื้อจาก col Q</td></tr>
+<tr><td><code>refreshHoldingsPrices</code></td><td>webapp_38_buy_rounds</td><td>อัปเดตราคาตามตลาด</td></tr>
+<tr><td><code>getFinancialGoalData</code></td><td>webapp_02_holdings</td><td>เป้าพอร์ต · ความคืบหน้า · CAGR</td></tr>
+<tr><td><code>getSparklineData</code></td><td>webapp_06_sparkline</td><td>กราฟเส้นย่อ (ใช้ทั้ง Holdings และ กำลังติดตาม)</td></tr>
+</table></div>
+
+<h2>ข้อสังเกต</h2>
+<div class="warn"><b>⚠️ ควรรู้</b>
+<ul style="padding-left:18px;margin-top:4px">
+<li><code>updateUSPrice</code> อ่านชีตก่อนแล้วเขียนทั้งคอลัมน์ราคากลับหลังรอ Yahoo ไม่มีล็อก ถ้าบันทึกซื้อเข้ามาระหว่างรอ ราคาของแถวนั้นอาจถูกทับเป็นค่าเดิมได้ (โอกาสน้อย แก้ได้ด้วยการเขียนเฉพาะแถวเป้าหมายหรือใช้ล็อกเดียวกับบันทึก)</li>
+<li>หน้า “กำลังติดตาม” ใช้ <code>holdState</code> และ <code>holdLoaded</code> ร่วมกับ Holdings — สั่งรีเฟรชหน้านี้ก็รีเฟรชข้อมูลของ Holdings ด้วย</li>
+<li>memo ฝั่ง server อยู่ได้แค่ 1 execution การลดภาระข้ามคำขอจึงพึ่งแคชฝั่งหน้าเว็บ (<code>holdCache_v1</code>) เป็นหลัก</li>
+</ul></div>
+
+<h2>ลำดับโมดูลที่เสนอ</h2>
+<ol class="next">
+  <li><em>1</em><span><b>เมนูบันทึก</b><small>สรุปแล้ว</small></span></li>
+  <li><em>2</em><span><b>Stock Lifecycle</b><small>สรุปแล้ว</small></span></li>
+  <li><em>3</em><span><b>Holdings และ P/L</b><small>สรุปแล้ว (หน้านี้)</small></span></li>
+  <li class="now"><em>4</em><span><b>หน้าแรก</b><small>Dashboard · Summary · เกณฑ์ความเสี่ยง · พฤติกรรมพอร์ต · ทางลัด</small></span></li>
+  <li><em>5</em><span><b>วิเคราะห์ 5 แท็บ</b><small>เชิงตัวเลข · กำลังติดตาม · Watchlist · จับตาหุ้นที่เคยขาย · หุ้นที่ขาย</small></span></li>
+  <li><em>6</em><span><b>เพิ่มเติม: วิเคราะห์และตัดสินใจ</b><small>เชิงกลยุทธ์ · กราฟ · ศูนย์ตัดสินใจ · จำลองโยกเงิน · เป้าหมาย</small></span></li>
+  <li><em>7</em><span><b>ตลาดสหรัฐ</b><small>Pre-market · Real-market · เตือน LINE</small></span></li>
+  <li><em>8</em><span><b>การเงินและภาษี</b><small>ปันผลรายปี · Fee · Tax · เงินเข้า-ออก · ปฏิทิน · ตรวจเงินปันผล/กำไร</small></span></li>
+  <li><em>9</em><span><b>ระบบ</b><small>Settings · Trigger · PIN · โน้ตลับ · FAQ</small></span></li>
+</ol>
+
+<footer>สรุปจากโค้ด stock_management-main-v283 · ธีม Neon Glossy &amp; Depth</footer>
+</div>
+</body>
+</html>
