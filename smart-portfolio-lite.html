@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050810">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Smart Portfolio Lite</title>
+<style>
+:root{--bg:#050810;--panel:#0c1422;--panel2:#111d30;--line:rgba(112,190,255,.16);--cyan:#26e6ff;--purple:#a66bff;--green:#36e69b;--red:#ff5578;--yellow:#ffd166;--muted:#8292aa;--white:#f2f7ff;--safe:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--white);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}body{overscroll-behavior-y:contain;background:radial-gradient(ellipse at 80% -10%,#142b48 0,transparent 42%),radial-gradient(ellipse at 0 55%,#17102c 0,transparent 35%),#050810}
+button,input,select{font:inherit}button{cursor:pointer;color:inherit}.app{max-width:560px;min-height:100dvh;margin:auto;padding:0 16px calc(100px + var(--safe))}
+.top{height:68px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5;background:linear-gradient(180deg,rgba(5,8,16,.97),rgba(5,8,16,.76));backdrop-filter:blur(16px);margin:0 -16px;padding:0 18px;border-bottom:1px solid rgba(120,190,255,.08)}
+.brand{display:flex;align-items:center;gap:10px}.logo{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,#1b3850,#11172b);border:1px solid #35dfff66;box-shadow:0 0 18px #20dfff22,inset 0 1px #fff3;font-size:19px}.brand strong{font-size:15px;letter-spacing:.2px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.3px}
+.icon-btn{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(145deg,#17253a,#0b1220);box-shadow:inset 0 1px #ffffff10,0 5px 18px #0007;font-size:17px}
+.page-head{display:flex;align-items:center;justify-content:space-between;margin:22px 0 14px}.eyebrow{font-size:10px;letter-spacing:1.8px;color:var(--cyan);font-weight:700}.page-head h1{font-size:23px;margin:4px 0 0}.refresh{display:flex;align-items:center;gap:6px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:#101b2b;color:#cdeaff;font-size:12px}
+.card{position:relative;border:1px solid var(--line);border-radius:21px;background:linear-gradient(145deg,rgba(21,37,59,.88),rgba(8,14,25,.94));box-shadow:0 14px 34px #0008,inset 0 1px #ffffff12;overflow:hidden;transition:all .22s ease}
+.card:before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,#6ceeff88,transparent)}
+.card.tap{cursor:pointer}.card.expanded{border-color:#35dfff88;box-shadow:0 0 0 1px #35dfff22,0 18px 38px #0009,0 0 25px #1bdcff15}
+.hero{padding:19px;margin-bottom:14px;background:radial-gradient(ellipse at 100% 0,#17617a55,transparent 48%),linear-gradient(145deg,#12243a,#0a1220 70%)}
+.card-top{display:flex;justify-content:space-between;align-items:center;color:#a7bad0;font-size:12px}.live{display:flex;align-items:center;gap:6px;color:var(--green);font-size:10px}.dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 9px var(--green)}
+.total{font-size:32px;font-weight:750;letter-spacing:-1px;margin:10px 0 2px}.currency{font-size:13px;color:#9eb0c8;font-weight:500}.gain{color:var(--green);font-size:13px;font-weight:650}.hero-foot{display:flex;justify-content:space-between;align-items:end;margin-top:17px;padding-top:14px;border-top:1px solid #ffffff12}.muted{color:var(--muted);font-size:11px}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:20px 2px 10px}.section-title strong{font-size:14px}.section-title span{font-size:11px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:11px}.mini{padding:15px;min-height:104px}.mini .symbol{font-size:19px}.mini .label{color:#a5b5c9;font-size:11px;margin-top:8px}.mini .value{font-size:18px;font-weight:700;margin-top:3px}.mini .sub{font-size:10px;color:var(--muted);margin-top:2px}
+.market{padding:15px;margin-top:11px}.market-row{display:flex;align-items:center;justify-content:space-between}.market-name{font-size:12px;font-weight:650}.market-desc{font-size:10px;color:var(--muted);margin-top:3px}.pill{font-size:10px;padding:5px 8px;border-radius:20px;background:#102a28;color:var(--green);border:1px solid #36e69b33}
+.coming{min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px}.coming .orb{width:74px;height:74px;border-radius:24px;display:grid;place-items:center;font-size:31px;background:linear-gradient(145deg,#1b3850,#16112d);border:1px solid #42dfff55;box-shadow:0 0 32px #20dfff22,inset 0 1px #fff2;margin-bottom:17px}.coming h2{font-size:19px;margin:0 0 7px}.coming p{font-size:12px;line-height:1.6;color:var(--muted);max-width:260px;margin:0}.soon{margin-top:17px;color:var(--yellow);font-size:10px;letter-spacing:1.4px;border:1px solid #ffd16644;border-radius:20px;padding:7px 12px;background:#ffd1660c}
+.bottom{position:fixed;z-index:10;bottom:0;left:50%;transform:translateX(-50%);width:min(560px,100%);padding:9px 12px calc(9px + var(--safe));display:grid;grid-template-columns:1fr 1fr 1.25fr 1fr 1fr;align-items:end;background:linear-gradient(180deg,#0b1321ee,#070c16f7);border-top:1px solid #5ccfff24;backdrop-filter:blur(20px)}
+.nav{border:0;background:transparent;color:#71839c;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:9px;padding:4px 0}.nav .ico{font-size:20px;line-height:23px}.nav.active{color:var(--cyan)}.nav.active .ico{filter:drop-shadow(0 0 7px #28dfff88)}
+.nav.primary{color:#fff;transform:translateY(-10px)}.nav.primary .ico{width:54px;height:54px;border-radius:19px;display:grid;place-items:center;font-size:28px;background:linear-gradient(145deg,#26e6ff,#6a72ff 75%);box-shadow:0 0 25px #25dfff66,0 8px 20px #000a,inset 0 1px #fff9;border:1px solid #b7f8ff}.nav.primary small{font-size:9px;color:#d9faff}
+.overlay{position:fixed;inset:0;background:#02050bd9;z-index:20;display:none;align-items:flex-end;justify-content:center;padding:12px}.overlay.show{display:flex}.sheet{width:min(560px,100%);max-height:88dvh;overflow:auto;border:1px solid #45dfff55;border-radius:24px 24px 18px 18px;padding:19px;background:linear-gradient(150deg,#15263b,#080e19 75%);box-shadow:0 0 50px #1edfff22}.sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.sheet h2{font-size:18px;margin:0}.close{border:0;background:#ffffff12;border-radius:10px;width:34px;height:34px;font-size:18px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:16px}.tab{padding:10px 4px;border-radius:11px;border:1px solid var(--line);background:#0b1422;color:#9aabc1;font-size:11px}.tab.active{color:var(--cyan);border-color:#28dfff88;background:#123044}
+.field{margin:12px 0}.field label{display:block;color:#aabbd0;font-size:11px;margin-bottom:6px}.field input,.field select{width:100%;padding:12px;border-radius:11px;border:1px solid #ffffff1c;background:#070d17;color:#eff8ff;outline:none}.field input:focus,.field select:focus{border-color:#26e6ff88;box-shadow:0 0 0 3px #26e6ff12}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.action{width:100%;border:0;border-radius:13px;padding:13px;background:linear-gradient(100deg,#18cce9,#7775ff);color:#04101b;font-weight:800;margin-top:9px;box-shadow:0 8px 22px #25dfff25}.hint{font-size:10px;line-height:1.5;color:var(--muted);margin-top:10px}
+.toast{position:fixed;z-index:30;bottom:100px;left:50%;transform:translateX(-50%);padding:10px 15px;border:1px solid #39e6ff55;border-radius:12px;background:#101e2d;color:#dffaff;font-size:12px;display:none;white-space:nowrap}
+@media(min-width:560px){.app{padding-left:20px;padding-right:20px}.top{margin-left:-20px;margin-right:-20px;padding:0 22px}}
+</style>
+</head>
+<body>
+<div class="app">
+ <header class="top">
+  <div class="brand"><div class="logo">◈</div><div><strong>SMART PORTFOLIO</strong><small>LITE · INVESTMENT HUB</small></div></div>
+  <button class="icon-btn" id="installBtn" aria-label="ติดตั้งแอป">⇩</button>
+ </header>
+ <main id="main">
+  <div class="page-head"><div><div class="eyebrow">OVERVIEW</div><h1 id="pageTitle">หน้าแรก</h1></div><button class="refresh" id="refreshBtn">↻ <span>Refresh</span></button></div>
+  <section id="homePage">
+   <article class="card hero tap" data-expand>
+    <div class="card-top"><span>มูลค่าพอร์ตรวม</span><span class="live"><i class="dot"></i> DEMO DATA</span></div>
+    <div class="total">฿ 0.00</div><div class="muted">Portfolio Value · THB</div>
+    <div class="hero-foot"><div><div class="muted">กำไร / ขาดทุนรวม</div><div class="gain">฿ 0.00&nbsp; (0.00%)</div></div><div style="text-align:right"><div class="muted">ข้อมูลล่าสุด</div><div style="font-size:11px;margin-top:4px">ยังไม่มีข้อมูล</div></div></div>
+    <div class="muted expand-hint" style="margin-top:12px">แตะการ์ดเพื่อดูรายละเอียด ▾</div>
+   </article>
+   <div class="section-title"><strong>ภาพรวมพอร์ต</strong><span>QUICK VIEW</span></div>
+   <div class="grid2">
+    <article class="card mini tap" data-expand><div class="symbol">🇺🇸</div><div class="label">หุ้นสหรัฐฯ · USD</div><div class="value">$ 0.00</div><div class="sub">มูลค่าปัจจุบัน</div></article>
+    <article class="card mini tap" data-expand><div class="symbol">🇹🇭</div><div class="label">หุ้นไทย · THB</div><div class="value">฿ 0.00</div><div class="sub">มูลค่าปัจจุบัน</div></article>
+    <article class="card mini tap" data-expand><div class="symbol">💵</div><div class="label">เงินสดคงเหลือ</div><div class="value">฿ 0.00</div><div class="sub">Cash Balance</div></article>
+    <article class="card mini tap" data-expand><div class="symbol">🪙</div><div class="label">เงินปันผลสะสม</div><div class="value" style="color:var(--yellow)">฿ 0.00</div><div class="sub">Dividend Received</div></article>
+   </div>
+   <div class="section-title"><strong>สถานะการลงทุน</strong><span>PORTFOLIO STATUS</span></div>
+   <article class="card market tap" data-expand><div class="market-row"><div><div class="market-name">ยังไม่มีรายการลงทุน</div><div class="market-desc">เริ่มต้นด้วยการบันทึก Buy / Sell หรือรายการเงินสด</div></div><span class="pill">READY</span></div></article>
+  </section>
+  <section id="placeholderPage" style="display:none">
+   <article class="card coming"><div class="orb" id="placeholderIcon">💼</div><h2 id="placeholderTitle">Holdings</h2><p>พื้นที่นี้เตรียมไว้สำหรับฟังก์ชันในขั้นตอนถัดไป</p><div class="soon">COMING SOON</div></article>
+  </section>
+ </main>
+</div>
+<nav class="bottom" aria-label="เมนูหลัก">
+ <button class="nav active" data-page="home"><span class="ico">⌂</span>หน้าแรก</button>
+ <button class="nav" data-page="holdings"><span class="ico">▣</span>Holdings</button>
+ <button class="nav primary" id="openTrade"><span class="ico">＋</span><small>Buy / Sell</small></button>
+ <button class="nav" data-page="analysis"><span class="ico">▥</span>วิเคราะห์</button>
+ <button class="nav" data-page="more"><span class="ico">☰</span>เพิ่มเติม</button>
+</nav>
+<div class="overlay" id="tradeOverlay">
+ <div class="sheet">
+  <div class="sheet-head"><h2>＋ บันทึกรายการ</h2><button class="close" id="closeTrade">×</button></div>
+  <div class="tabs" id="tradeTabs">
+   <button class="tab active" data-type="buy">Buy</button><button class="tab" data-type="sell">Sell</button><button class="tab" data-type="dividend">ปันผล</button><button class="tab" data-type="cash">เงินสด</button>
+  </div>
+  <form id="tradeForm">
+   <div class="field"><label>ตลาด / ประเภทสินทรัพย์</label><select id="market"><option value="US">US Stocks / ETF</option><option value="TH">หุ้นไทย</option></select></div>
+   <div class="field" id="tickerField"><label>Ticker</label><input id="ticker" placeholder="เช่น VOO, SCHD, NVDA" autocomplete="off"></div>
+   <div class="row2"><div class="field"><label id="qtyLabel">จำนวนหุ้น</label><input type="number" min="0" step="any" placeholder="0.00"></div><div class="field"><label id="priceLabel">ราคาต่อหุ้น</label><input type="number" min="0" step="any" placeholder="0.00"></div></div>
+   <div class="row2"><div class="field"><label>วันที่ทำรายการ</label><input type="date" id="tradeDate"></div><div class="field"><label>ค่าธรรมเนียม</label><input type="number" min="0" step="any" placeholder="0.00"></div></div>
+   <div class="field"><label>หมายเหตุ</label><input placeholder="รายละเอียดเพิ่มเติม (ถ้ามี)"></div>
+   <button class="action" type="submit">บันทึกรายการ</button>
+   <div class="hint">ต้นแบบหน้าจอ · ยังไม่เชื่อม Google Sheets / Apps Script ในเวอร์ชันนี้</div>
+  </form>
+  <div id="cashForm" style="display:none">
+   <div class="field"><label>ประเภทรายการ</label><select><option>ฝากเงิน</option><option>ถอนเงิน</option><option>แลกเงิน</option></select></div>
+   <div class="field"><label>สกุลเงิน</label><select><option>THB</option><option>USD</option></select></div>
+   <div class="field"><label>จำนวนเงิน</label><input type="number" min="0" placeholder="0.00"></div>
+   <div class="field"><label>อัตราแลกเปลี่ยน (ถ้ามี)</label><input type="number" min="0" step="any" placeholder="เช่น 35.50"></div>
+   <div class="field"><label>วันที่ทำรายการ</label><input type="date"></div>
+   <button class="action" type="button" id="cashSave">บันทึกรายการ</button>
+  </div>
+  <button class="tab" id="aiRead" style="width:100%;margin-top:12px;padding:12px;border-color:#a66bff66;color:#d5baff;background:#24183b">✦ AI อ่านรายการซื้อ–ขายจากรูป (US เท่านั้น)</button>
+  <input id="imageInput" type="file" accept="image/*" capture="environment" hidden>
+  <div class="hint">AI OCR จะส่งภาพให้ระบบประมวลผลผ่าน Apps Script ในขั้นตอนเชื่อมต่อจริง</div>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
+const pageConfig={home:['หน้าแรก','⌂'],holdings:['Holdings','💼'],analysis:['วิเคราะห์','📈'],more:['เพิ่มเติม','☰']};
+function toast(msg){const t=$('#toast');t.textContent=msg;t.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display='none',2200)}
+function setPage(key){const home=key==='home';$('#homePage').style.display=home?'':'none';$('#placeholderPage').style.display=home?'none':'';$('#pageTitle').textContent=pageConfig[key][0];$('#placeholderTitle').textContent=pageConfig[key][0];$('#placeholderIcon').textContent=pageConfig[key][1];$$('.nav[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===key));if(key==='more')toast('เมนูตั้งค่าระบบ · Coming Soon')}
+$$('.nav[data-page]').forEach(b=>b.addEventListener('click',()=>setPage(b.dataset.page)));
+$('#refreshBtn').addEventListener('click',()=>{toast('อัปเดตหน้าจอแล้ว');/* TODO: call Apps Script refresh API; do not reload the portal */});
+$$('[data-expand]').forEach(card=>card.addEventListener('click',()=>{card.classList.toggle('expanded');const hint=card.querySelector('.expand-hint');if(hint)hint.textContent=card.classList.contains('expanded')?'แตะอีกครั้งเพื่อย่อ ▴':'แตะการ์ดเพื่อดูรายละเอียด ▾';}));
+$('#openTrade').onclick=()=>$('#tradeOverlay').classList.add('show');
+$('#closeTrade').onclick=()=>$('#tradeOverlay').classList.remove('show');
+$('#tradeOverlay').addEventListener('click',e=>{if(e.target.id==='tradeOverlay')$('#tradeOverlay').classList.remove('show')});
+let tradeType='buy';
+function setTradeType(type){tradeType=type;$$('.tab[data-type]').forEach(b=>b.classList.toggle('active',b.dataset.type===type));const cash=type==='cash';$('#tradeForm').style.display=cash?'none':'';$('#cashForm').style.display=cash?'':'none';$('#tickerField').style.display=type==='dividend'?'':'';
+$('#qtyLabel').textContent=type==='dividend'?'จำนวนเงินปันผล':'จำนวนหุ้น';$('#priceLabel').textContent=type==='dividend'?'ต่อหุ้น (ถ้ามี)':'ราคาต่อหุ้น';}
+$$('.tab[data-type]').forEach(b=>b.onclick=()=>setTradeType(b.dataset.type));
+$('#tradeForm').onsubmit=e=>{e.preventDefault();toast('ต้นแบบ: เตรียมเชื่อม API บันทึกรายการ');};
+$('#cashSave').onclick=()=>toast('ต้นแบบ: เตรียมเชื่อม API บันทึกรายการเงินสด');
+$('#aiRead').onclick=()=>{if($('#market').value!=='US'){toast('AI อ่านรูปเปิดใช้งานเฉพาะตลาด US');return;}$('#imageInput').click()};
+$('#market').onchange=()=>{if($('#market').value!=='US')toast('AI อ่านรูปเปิดใช้งานเฉพาะตลาด US')};
+$('#imageInput').onchange=async e=>{const file=e.target.files[0];if(!file)return;toast('เลือกรูปแล้ว · รอเชื่อม AI OCR');/* TODO: upload image to Apps Script endpoint */};
+$('#installBtn').onclick=async()=>{if(window.deferredInstall){window.deferredInstall.prompt();window.deferredInstall=null;}else toast('ใช้เมนู Add to Home screen ของเบราว์เซอร์');};
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.deferredInstall=e;});
+document.getElementById('tradeDate').value=new Date().toISOString().slice(0,10);
+// Prevent browser pull-to-refresh while preserving normal vertical scrolling.
+let startY=0;document.addEventListener('touchstart',e=>{if(e.touches.length===1)startY=e.touches[0].clientY},{passive:true});
+document.addEventListener('touchmove',e=>{const y=e.touches[0].clientY;if(window.scrollY===0&&y>startY)e.preventDefault()},{passive:false});
+// GitHub Pages portal may receive OCR results from the Apps Script iframe.
+window.addEventListener('message',event=>{const d=event.data;if(!d||typeof d!=='object')return;if(d.type==='SMART_PORTFOLIO_OCR_RESULT'){toast('ได้รับผล AI OCR แล้ว');/* TODO: populate trade form from d.payload */}});
+</script>
+</body>
+</html>
